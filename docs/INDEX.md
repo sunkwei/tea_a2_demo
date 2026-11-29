@@ -29,6 +29,7 @@
 | 18 | 📲 a2_share 隔空投送 | `a2-share/` | 手机扫码 → PC 直传文件与剪贴板，断网缓存、回来自动补发 | Python 3.11 + Android/Kotlin | `python a2-share/pc/a2_share.py` | `npm run test:a2share` |
 | 19 | 🎨 彩色标签 | `firefox-tab-colors/` | Firefox 扩展：在原生标签分组之上给单个标签上色（彩色图标 + 标题前缀） | WebExtension MV3 | `about:debugging` 临时加载 | `node tab-colors-dev/tools/e2e.mjs <端口>` |
 | 20 | 📜 诗河词海 | `shici-river/` | 屈原到龚自珍：19 位诗人词人的 19 首代表作，九卷长卷 / 三栏条目 / 古画配图 / 体裁筛选 / 灯箱 / 可选 tea_a2 问答 / Web Audio 合成背景声 | 原生 JS（file://） | 双击 `index.html` | `npm run test:shici` |
+| 21 | 🖌 书画长河 | `shuhua-river/` | 楚墓帛画到清人竹石：36 件历代书画，九卷长卷 / 三栏条目 / 公版书画原图 / 门类筛选 / 灯箱 / 可选 tea_a2 问答 / Web Audio 合成背景声 | 原生 JS（file://） | 双击 `index.html` | `npm run test:shuhua` |
 
 > 每个项目都有自己的 `README.md`，细节看那一份；本页只做索引与横向对比。
 
@@ -62,6 +63,10 @@
 > 📜 **诗河词海** 沿用同一套宣纸 / 墨 / 朱砂风格，做「多人长卷」：9 卷 / 19 位 / 19 首，20 张 Wikimedia 公有领域古画（逐张署名），
 > 吸顶条按体裁与关键词筛选，诗笺可展开注释、白话串讲与读法；背景声是 Web Audio 实时合成（没有音频文件），
 > 每首可「问 AI」。单文件版用 `npm run shici:build` 生成。
+> 🖌 **书画长河** 同一套宣纸 / 墨 / 朱砂风格，做「作品长卷」：9 卷 / 36 件，每卷至少两件；
+> 37 张 Wikimedia Commons 公版书画原图（逐张署名），每件标注作者、年代、形制、尺寸、现藏，
+> 并区分「原文节选」与「画面释读」；背景声是 Web Audio 实时合成（没有音频文件），每件可「问 AI」。
+> 单文件版用 `npm run shuhua:build` 生成。
 
 ### A2. 3D 场景（Three.js）
 

@@ -2,7 +2,7 @@
 
 # 🎪 a2_demo · 多项目实验场
 
-**22 个各自独立、打开就能跑的小项目**
+**23 个各自独立、打开就能跑的小项目**
 3D 场景 · 纯前端小应用 · LLM 玩法 · 内容抓取 · 素材与建模
 
 `npm install` → `npm run dev` → <http://127.0.0.1:5173/>
@@ -113,6 +113,14 @@
 </tr>
 <tr>
 <td colspan="2" width="100%" valign="top">
+  <a href="shuhua-river/index.html"><img src="docs/banners/shuhua-river.svg" width="400" alt="书画长河"></a>
+  <p><b>🖌 书画长河</b> · Rivers of Ink<br>
+  <sub>楚墓帛画到清人竹石：36 件历代书画，三栏长卷 + 公版书画原图 + 门类筛选 + Web Audio 合成背景声 · 原生 JS（file://）<br>
+  <code>shuhua-river/</code> · 双击 <code>index.html</code> · <a href="shuhua-river/README.md">说明</a></sub></p>
+</td>
+</tr>
+<tr>
+<td colspan="2" width="100%" valign="top">
   <a href="firefox-tab-colors/README.md"><img src="docs/banners/tab-colors.svg" width="400" alt="彩色标签"></a>
   <p><b>🎨 彩色标签</b> · Tab Colors（Firefox 扩展）<br>
   <sub>在原生标签分组之上给单个标签上色：彩色图标 + 强制标题前缀，9 色 / 整组染色 / 右键菜单 · MV3<br>
@@ -209,9 +217,10 @@
 | 20 | 🎨 彩色标签 | `firefox-tab-colors/` | Firefox 扩展：单个标签上色（分组之上再区分） | WebExtension MV3 | `about:debugging` 临时加载 | `npm run tabcolors:e2e -- <端口>` |
 | 21 | 📲 a2_share 隔空投送 | `a2-share/` | 手机扫码 → PC 直传文件与剪贴板，断网缓存、回来自动补发 | Python 3.11 + Android/Kotlin | `python a2-share/pc/a2_share.py` | `npm run test:a2share` |
 | 22 | 📜 诗河词海 | `shici-river/` | 屈原到龚自珍：19 位诗人词人的代表作，三栏长卷 + 古画 + 体裁筛选 | 原生 JS（file://） | 双击 `index.html` | `npm run test:shici` |
+| 23 | 🖌 书画长河 | `shuhua-river/` | 楚墓帛画到清人竹石：36 件历代书画，三栏长卷 + 公版书画原图 + 门类筛选 | 原生 JS（file://） | 双击 `index.html` | `npm run test:shuhua` |
 
 > `shared/` 不是独立项目：它是 `bilibili/` 与 `zhihu/` 共用的登录态 + LLM 调用层。
-> 六个 LLM 相关应用（便笺 / 划词助手 / 三国杀 / 陶器史 / 李清照 / 诗河词海）默认连本机 `tea_a2`（`http://localhost:8383`）。
+> 七个 LLM 相关应用（便笺 / 划词助手 / 三国杀 / 陶器史 / 李清照 / 诗河词海 / 书画长河）默认连本机 `tea_a2`（`http://localhost:8383`）。
 
 ---
 
@@ -302,7 +311,7 @@ npm run preview    # 本地预览构建结果
 | `npm run test:lqz` · `npm run lqz:verify` · `npm run lqz:build` · `npm run lqz:serve` | 李清照断言 · 端到端 · 单文件版 · 本地服务器 |
 | `npm run test:endfield` · `npm run endfield:verify` · `npm run endfield:serve` | 终末地断言 · 端到端 · 本地服务器 |
 | `npm run sgss:web` · `npm run test:sgss` · `npm run sgss:doctor` | 三国杀网页版 · pytest · 环境自检 |
-| `npm run index:build` | 重生成 21 张横幅（`docs/banners/`）+ 根目录索引页 |
+| `npm run index:build` | 重生成 23 张横幅（`docs/banners/`）+ 根目录索引页 |
 | `npm run prompts:build` | 从会话记录抽取用户输入 → 各项目 `PROMPT.md` + `docs/PROMPTS.md` |
 
 ---
@@ -317,7 +326,7 @@ tea_a2_demo/
 ├── docs/
 │   ├── INDEX.md               # 全仓库索引（技术栈 / 依赖 / 自测约定）
 │   ├── PROMPTS.md             # 用户输入归档总表（哪些项目留了原始需求）
-│   └── banners/               # 21 张项目横幅 SVG（npm run index:build 生成）
+│   └── banners/               # 23 张项目横幅 SVG（npm run index:build 生成）
 ├── tools/
 │   ├── gen-project-index.mjs   # 横幅 + 落地索引页生成器（改文案改这里）
 │   └── collect-prompts.mjs     # 会话记录 → 各项目 PROMPT.md

@@ -18,6 +18,9 @@ pottery/pottery.html
 # shici-river 不提交生成的单文件与截图（约 14MB + 3MB）
 shici-river/shici-river.html
 shici-river/tools/shots/
+# shuhua-river 不提交生成的单文件（约 22MB）与截图
+shuhua-river/shuhua-river.html
+shuhua-river/tools/shots/
 rubiks-cube/tools/shots/
 endfield-ship/tools/shots/
 piano/tools/shots/

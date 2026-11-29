@@ -118,6 +118,14 @@ const projects = [
     note: '20 张 Wikimedia 公有领域配图 + Web Audio 合成背景声',
   },
   {
+    slug: 'shuhua-river', emoji: '🖌', cat: 'web',
+    cn: '书画长河', en: 'RIVERS OF INK',
+    tagline: '楚墓帛画到清人竹石：36 件历代书画作品',
+    tags: ['原生 JS', '长幅长卷', '公版书画', 'AI 问答'],
+    dir: 'shuhua-river/', web: 'shuhua-river/index.html', run: '双击 index.html',
+    note: '37 张 Wikimedia 公版书画原图 + Web Audio 合成背景声',
+  },
+  {
     slug: 'piano', emoji: '🎹', cat: 'web',
     cn: '琴房 · 钢琴练习', en: 'PIANO STUDIO',
     tagline: '多点触摸复音：瀑布流跟弹、认键、音阶和弦',
