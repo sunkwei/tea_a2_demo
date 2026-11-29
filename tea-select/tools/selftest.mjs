@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readManifest, chromeManifest, validateManifest, missingFiles } from './manifest.mjs';
+import { renderIcon, encodePng } from './make-icons.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const corePath = path.join(here, '..', 'src', 'core.js');
@@ -313,6 +315,295 @@ eq(
   JSON.stringify({ left: 42, top: 24 })
 );
 ok('默认边距是 8px', Core.POPUP_MARGIN === 8, String(Core.POPUP_MARGIN));
+
+
+// ────────────────────────── 浏览器适配层（Firefox / Chrome 各跑一遍）──────────────────────────
+
+console.log('\n[9] 适配层：Chrome 的回调式 API');
+const compatSrc = fs.readFileSync(path.join(here, '..', 'src', 'compat.js'), 'utf8');
+
+function loadCompat(globals) {
+  const sandbox = Object.assign({ console }, globals);
+  vm.createContext(sandbox);
+  vm.runInContext(compatSrc, sandbox, { filename: 'compat.js' });
+  return sandbox.TeaExt;
+}
+
+function fakeChromeApi() {
+  const store = {};
+  const state = { lastError: null };
+  const later = (fn) => setTimeout(fn, 0);
+  const api = {
+    calls: {},
+    runtime: {
+      id: 'fake-chrome',
+      get lastError() {
+        return state.lastError;
+      },
+      getURL: (p) => 'chrome-extension://fake/' + p,
+      getPlatformInfo: (cb) => later(() => cb({ os: 'win' })),
+      sendMessage: (msg, cb) =>
+        later(() => {
+          if (msg === 'no-receiver') {
+            state.lastError = {
+              message: 'Could not establish connection. Receiving end does not exist.',
+            };
+            cb(undefined);
+            state.lastError = null;
+          } else {
+            cb({ ok: true, echo: msg });
+          }
+        }),
+      onMessage: { addListener() {} },
+      onConnect: { addListener() {} },
+      onInstalled: { addListener() {} },
+      connect: () => ({ name: 'tea-select-keepalive' }),
+    },
+    storage: {
+      local: {
+        get: (keys, cb) => later(() => cb({ [keys]: store[keys] })),
+        set: (items, cb) =>
+          later(() => {
+            Object.assign(store, items);
+            cb();
+          }),
+      },
+      onChanged: { addListener() {} },
+    },
+    tabs: {
+      // 新版 Chrome 不少 API 回调与 Promise 并行支持，两条路都得吃得下
+      get: (id, cb) => {
+        if (cb) later(() => cb({ id, windowId: 7, active: true }));
+        return Promise.resolve({ id, windowId: 7, active: true });
+      },
+      update: (id, props, cb) => later(() => cb(Object.assign({ id }, props))),
+      query: (info, cb) => later(() => cb([{ id: 1, windowId: 7, active: true }])),
+      create: (props, cb) => later(() => cb(Object.assign({ id: 2 }, props))),
+      sendMessage: (id, msg, cb) => later(() => cb({ ok: true, tabId: id })),
+      captureVisibleTab: (...args) => {
+        const cb = args[args.length - 1];
+        api.calls.captureVisibleTab = args.slice(0, -1);
+        later(() => cb('data:image/png;base64,AAAA'));
+      },
+      onActivated: { addListener() {} },
+      onUpdated: { addListener() {} },
+    },
+    commands: { onCommand: { addListener() {} } },
+    action: {},
+  };
+  return api;
+}
+
+const chromeApi = fakeChromeApi();
+const cet = loadCompat({ chrome: chromeApi });
+eq('认出这是 Chrome', cet.isChrome, true);
+eq('不会误判成 Firefox', cet.isFirefox, false);
+eq(
+  'Chrome 的「当前标签页」查询用 lastFocusedWindow',
+  JSON.stringify(cet.activeQuery()),
+  JSON.stringify({ active: true, lastFocusedWindow: true })
+);
+await cet.storage.local.set({ settings: { minChars: 3 } });
+eq('storage.set → get 往返', (await cet.storage.local.get('settings')).settings.minChars, 3);
+eq('runtime.sendMessage 拿到回应', (await cet.runtime.sendMessage('ping')).echo, 'ping');
+let chromeErr = '';
+try {
+  await cet.runtime.sendMessage('no-receiver');
+} catch (e) {
+  chromeErr = e.message;
+}
+ok('Chrome 的 lastError 变成 Promise 拒绝', /Receiving end does not exist/.test(chromeErr), chromeErr);
+eq('回调式 API 也能等到结果（getPlatformInfo）', (await cet.runtime.getPlatformInfo()).os, 'win');
+eq('同时返回 Promise 的 API 也认（tabs.get）', (await cet.tabs.get(5)).windowId, 7);
+const capChrome = await cet.tabs.captureVisibleTab(7, { format: 'png' });
+eq('captureVisibleTab 返回 data URL', capChrome.slice(0, 22), 'data:image/png;base64,');
+eq(
+  '有 windowId 时传 [id, options]',
+  JSON.stringify(chromeApi.calls.captureVisibleTab),
+  JSON.stringify([7, { format: 'png' }])
+);
+await cet.tabs.captureVisibleTab(null, { format: 'png' });
+eq(
+  '没有 windowId 时只传 options（避开可选参数位移）',
+  JSON.stringify(chromeApi.calls.captureVisibleTab),
+  JSON.stringify([{ format: 'png' }])
+);
+
+console.log('\n[10] 适配层：Firefox 的 Promise 式 API');
+
+function fakeFirefoxApi() {
+  const store = {};
+  const api = {
+    calls: {},
+    runtime: {
+      id: 'fake-firefox',
+      getBrowserInfo: async () => ({ name: 'Firefox', version: '142.0' }),
+      getURL: (p) => 'moz-extension://fake/' + p,
+      getPlatformInfo: async () => ({ os: 'win' }),
+      sendMessage: async (msg) => {
+        if (msg === 'no-receiver') {
+          throw new Error('Could not establish connection. Receiving end does not exist.');
+        }
+        return { ok: true, echo: msg };
+      },
+      onMessage: { addListener() {} },
+      onConnect: { addListener() {} },
+      onInstalled: { addListener() {} },
+      connect: () => ({ name: 'tea-select-keepalive' }),
+    },
+    storage: {
+      local: {
+        get: async (keys) => ({ [keys]: store[keys] }),
+        set: async (items) => {
+          Object.assign(store, items);
+        },
+      },
+      onChanged: { addListener() {} },
+    },
+    tabs: {
+      get: async (id) => ({ id, windowId: 7, active: true }),
+      update: async (id, props) => Object.assign({ id }, props),
+      query: async () => [{ id: 1, windowId: 7, active: true }],
+      create: async (props) => Object.assign({ id: 2 }, props),
+      sendMessage: async (id) => ({ ok: true, tabId: id }),
+      captureVisibleTab: (...args) => {
+        api.calls.captureVisibleTab = args;
+        return 'data:image/png;base64,AAAA';
+      },
+      onActivated: { addListener() {} },
+      onUpdated: { addListener() {} },
+    },
+    commands: { onCommand: { addListener() {} } },
+    action: {},
+  };
+  return api;
+}
+
+const ffApi = fakeFirefoxApi();
+const fet = loadCompat({ browser: ffApi });
+eq('认出这是 Firefox', fet.isFirefox, true);
+eq('不会误判成 Chrome', fet.isChrome, false);
+eq(
+  'Firefox 的「当前标签页」查询用 currentWindow',
+  JSON.stringify(fet.activeQuery()),
+  JSON.stringify({ active: true, currentWindow: true })
+);
+await fet.storage.local.set({ settings: { minChars: 4 } });
+eq('storage.set → get 往返', (await fet.storage.local.get('settings')).settings.minChars, 4);
+eq('runtime.sendMessage 拿到回应', (await fet.runtime.sendMessage('ping')).echo, 'ping');
+let ffErr = '';
+try {
+  await fet.runtime.sendMessage('no-receiver');
+} catch (e) {
+  ffErr = e.message;
+}
+ok('Firefox 的拒绝原样抛出', /Receiving end/.test(ffErr), ffErr);
+await fet.tabs.captureVisibleTab(7, { format: 'png' });
+eq(
+  'Firefox 的 captureVisibleTab 也传 [id, options]',
+  JSON.stringify(ffApi.calls.captureVisibleTab),
+  JSON.stringify([7, { format: 'png' }])
+);
+
+console.log('\n[10.5] 适配层：内容脚本里拿不到 tabs');
+
+// Chrome / Firefox 的 Content Script 只给 runtime / storage 等一部分 API，没有 tabs。
+// 这层要是直接摸 raw.tabs.onActivated，内容脚本会整段挂掉（实测就是这里炸的）。
+const contentApi = fakeChromeApi();
+delete contentApi.tabs;
+const cct = loadCompat({ chrome: contentApi });
+ok('内容脚本里 compat 仍能加载', !!cct && cct.isChrome === true);
+eq('认得出「这里没有 tabs」', cct.tabs.hasTabs, false);
+eq('没有 tabs 时事件挂 null（调用方都判空）', cct.tabs.onActivated, null);
+let tabsErr = '';
+try {
+  await cct.tabs.get(1);
+} catch (e) {
+  tabsErr = e.message;
+}
+ok('没有 tabs 时调用会明确报错', /tabs API/.test(tabsErr), tabsErr);
+await cct.storage.local.set({ settings: { minChars: 6 } });
+eq('内容脚本里 storage 照常可用', (await cct.storage.local.get('settings')).settings.minChars, 6);
+eq('内容脚本里 runtime.sendMessage 照常可用', (await cct.runtime.sendMessage('hi')).echo, 'hi');
+
+let noApiError = '';
+try {
+  loadCompat({});
+} catch (e) {
+  noApiError = e.message;
+}
+ok('没有 browser / chrome 时明确报错', /browser|chrome/.test(noApiError), noApiError);
+
+console.log('\n[11] manifest：一份源，两种产物');
+const pkgRoot = path.join(here, '..');
+const ffManifest = readManifest(pkgRoot);
+const ffErrors = validateManifest(ffManifest, 'firefox');
+ok('Firefox 版 manifest 自检通过', ffErrors.length === 0, ffErrors.join('；'));
+const crManifest = chromeManifest(ffManifest);
+const crErrors = validateManifest(crManifest, 'chrome');
+ok('Chrome 版 manifest 自检通过', crErrors.length === 0, crErrors.join('；'));
+eq('Chrome 版换成 service_worker', crManifest.background.service_worker, 'src/background.js');
+eq('Chrome 版不再有 background.scripts', crManifest.background.scripts, undefined);
+eq('Chrome 版去掉了 browser_specific_settings', crManifest.browser_specific_settings, undefined);
+eq('两边版本号一致', crManifest.version, ffManifest.version);
+ok(
+  'Chrome 版图标换成 PNG（Chrome 不认 SVG）',
+  Object.values(crManifest.icons).every((p) => /\.png$/.test(p)),
+  JSON.stringify(crManifest.icons)
+);
+ok(
+  'Chrome 版的 action 图标也是 PNG',
+  Object.values(crManifest.action.default_icon).every((p) => /\.png$/.test(p)),
+  JSON.stringify(crManifest.action.default_icon)
+);
+ok(
+  'Firefox 版图标仍是 SVG',
+  Object.values(ffManifest.icons).every((p) => /\.svg$/.test(p)),
+  JSON.stringify(ffManifest.icons)
+);
+eq(
+  'Firefox 版后台脚本顺序 core → compat → background',
+  JSON.stringify(ffManifest.background.scripts),
+  JSON.stringify(['src/core.js', 'src/compat.js', 'src/background.js'])
+);
+const ffMissing = missingFiles(ffManifest, pkgRoot);
+ok('Firefox 版 manifest 引用的文件都在', ffMissing.length === 0, ffMissing.join(', '));
+
+console.log('\n[12] 三个脚本只认适配层');
+for (const rel of ['src/background.js', 'src/content.js', 'src/options.js']) {
+  const body = fs.readFileSync(path.join(pkgRoot, rel), 'utf8');
+  ok(rel + ' 用 globalThis.TeaExt', /globalThis\.TeaExt/.test(body));
+  ok(
+    rel + ' 不再直接摸 browser / chrome',
+    !/globalThis\.(browser|chrome)\b/.test(body),
+    '仍有 globalThis.browser / chrome'
+  );
+}
+const optionsHtml = fs.readFileSync(path.join(pkgRoot, 'src', 'options.html'), 'utf8');
+ok(
+  'options.html 按 core → compat → options 的顺序加载',
+  optionsHtml.indexOf('core.js') >= 0 &&
+    optionsHtml.indexOf('compat.js') >= 0 &&
+    optionsHtml.indexOf('core.js') < optionsHtml.indexOf('compat.js') &&
+    optionsHtml.indexOf('compat.js') < optionsHtml.indexOf('options.js')
+);
+
+console.log('\n[13] Chrome 的 PNG 图标生成器');
+const png16 = encodePng(16, renderIcon(16));
+eq('PNG 魔数正确', png16.slice(0, 4).toString('hex'), '89504e47');
+eq('16px 图标的 IHDR 宽度', png16.readUInt32BE(16), 16);
+const png128 = encodePng(128, renderIcon(128));
+eq('128px 图标的 IHDR 宽度', png128.readUInt32BE(16), 128);
+eq('PNG 以 IEND 收尾', png128.slice(-8, -4).toString('latin1'), 'IEND');
+const iconBuf = renderIcon(64);
+const alphaAt = (x, y) => iconBuf[(y * 64 + x) * 4 + 3];
+eq('图标圆角外的左上角是透明的', alphaAt(0, 0), 0);
+ok('图标中心不透明', alphaAt(32, 32) > 250, String(alphaAt(32, 32)));
+ok(
+  '图标中心是蓝紫色渐变（不是白）',
+  iconBuf[(32 * 64 + 32) * 4] < 200 && iconBuf[(32 * 64 + 32) * 4 + 2] > 200,
+  JSON.stringify(Array.from(iconBuf.slice((32 * 64 + 32) * 4, (32 * 64 + 32) * 4 + 4)))
+);
 
 console.log('\n结果：' + passed + ' 通过，' + failed + ' 失败');
 process.exit(failed ? 1 : 0);

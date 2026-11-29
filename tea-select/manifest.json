@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "tea_a2 划词助手",
-  "version": "0.2.1",
-  "description": "划词后弹出横幅：翻译 / 搜索 / 总结；划图（Alt+Shift+A）后识图。调用本机 tea_a2。",
+  "version": "0.3.0",
+  "description": "划词后弹出横幅：翻译 / 搜索 / 总结；划图（Alt+Shift+A）后识图。调用本机 tea_a2。Firefox / Chrome 通用。",
   "browser_specific_settings": {
     "gecko": {
       "id": "tea-select@tea-a2.local",
@@ -28,6 +28,7 @@
   "background": {
     "scripts": [
       "src/core.js",
+      "src/compat.js",
       "src/background.js"
     ]
   },
@@ -38,6 +39,7 @@
       ],
       "js": [
         "src/core.js",
+        "src/compat.js",
         "src/banner.css.js",
         "src/content.js"
       ],

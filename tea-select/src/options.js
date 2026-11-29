@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const ext = globalThis.browser || globalThis.chrome;
+  const ext = globalThis.TeaExt;
   const Core = globalThis.TeaCore;
   const KEY = 'settings';
 
@@ -39,23 +39,10 @@
   let settings = Core.normalizeSettings(null);
   let saveTimer = null;
 
+  // compat.js 已经统一成 Promise，这里不用再分 Chrome / Firefox 两套。
   function send(msg) {
-    return new Promise((resolve, reject) => {
-      let ret;
-      try {
-        ret = ext.runtime.sendMessage(msg);
-      } catch (e) {
-        reject(e);
-        return;
-      }
-      if (ret && typeof ret.then === 'function') ret.then(resolve, reject);
-      else {
-        ext.runtime.sendMessage(msg, (res) => {
-          const err = ext.runtime.lastError;
-          if (err) reject(new Error(err.message));
-          else resolve(res);
-        });
-      }
+    return ext.runtime.sendMessage(msg).catch((e) => {
+      throw e instanceof Error ? e : new Error(String(e && e.message ? e.message : e));
     });
   }
 

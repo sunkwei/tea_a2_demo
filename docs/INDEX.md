@@ -18,7 +18,7 @@
 | 7 | 🏘️ AI 小镇：无限人生 | `ai-town/` | LLM 实时生成一切文字的模拟经营游戏，17 种结局 | Python + Tkinter | `cd ai-town && python main.py` | `cd ai-town && python -m pytest tests -q` |
 | 8 | ⚔️ AI 三国杀 | `sanguosha-ai/` | 三个大模型同台打三国杀，自己出牌自己喊话 | Python + HTML5 | `cd sanguosha-ai && python main.py --web` | `npm run test:sgss` |
 | 9 | 📺📚 看过的内容交给 LLM | `bilibili/` + `zhihu/` + `shared/` | B 站/知乎观看历史 → 字幕/正文 → LLM 结构化摘要 | Python（requests） | `cd bilibili && python bili.py fetch` | `python -m pytest` |
-| 10 | 🦊 tea_a2 划词助手 | `tea-select/` | Firefox 扩展：划词后弹横幅，一键翻译/搜索/总结 | JS (MV3) | `web-ext run` | `node tea-select/tools/selftest.mjs` |
+| 10 | 🦊 tea_a2 划词助手 | `tea-select/` | Firefox / Chrome 扩展：划词后弹横幅，一键翻译/搜索/总结 | JS (MV3) | `node tea-select/tools/build.mjs` | `node tea-select/tools/selftest.mjs` |
 | 11 | 🎮 GoDot · 三国肉鸽 | `GoDot/` | Godot 4 项目：三国题材肉鸽 | Godot 4 | Godot 打开 `project.godot` | — |
 | 12 | 🏗️ 青岛栈桥 & 回澜阁 | `zhanqiao/` | 按真实物理尺寸的 Blender 建模（含 `.blend`） | Blender | 打开 `zhanqiao.blend` | `python zhanqiao/verify.py` |
 | 13 | 🚀 终末地 · 舰桥观测舱 | `endfield-ship/` | 明日方舟风格飞船内舱：泰拉II 行星 + 天梯缆索 + ARK 风格 HUD | Three.js + 原生 ESM | `npm run dev` | `npm run test:endfield` |
@@ -81,7 +81,7 @@
   `POST /api/llm/chat` 支持 `prompt|messages`、`system`、`provider`、`model`、
   `reasoning_effort`（none/minimal/low/medium/high/xhigh/max，按模型支持度降级）、
   `search`（联网搜索）、`tools`（函数调用）。`GET /api/providers` 可查可用模型。
-- 🦊 **tea-select**（Firefox 扩展）：划词 → 调 tea_a2 → 横幅直接显示结果。
+- 🦊 **tea-select**（Firefox / Chrome 扩展）：划词 → 调 tea_a2 → 横幅直接显示结果。
 - 📌 **便笺**：可选接 tea_a2 做 AI 归类 / 抽时间 / 问答 / 长文拆条（默认关闭）。
 - 🪷 **李清照 · 漱玉词**：每篇作品都有「问 AI」，把原文、作年、地点与已注词语一起送进 prompt；连不上时页面完全可用。
 
@@ -97,7 +97,7 @@ LLM 调用封装、正文清洗、摘要提示词与解析。两者各自只 imp
 
 - 🎮 `GoDot/`：Godot 4 项目（三国肉鸽）
 - 🏗️ `zhanqiao/`：Blender 建模 + `verify.py` 尺寸校验
-- 🦊 `tea-select/`：Firefox MV3 扩展，`tools/build.mjs` 可打包 zip
+- 🦊 `tea-select/`：Firefox / Chrome MV3 扩展，`tools/build.mjs` 一次打出两套（dist/firefox、dist/chrome）
 
 ---
 
@@ -180,7 +180,7 @@ tea_a2_demo/
 ├── ai-town/                  # ⑦ AI 小镇
 ├── sanguosha-ai/             # ⑧ AI 三国杀
 ├── bilibili/  zhihu/  shared/   # ⑨⑩⑪ 抓取 + 摘要（shared 为共用层）
-├── tea-select/               # ⑫ Firefox 划词扩展
+├── tea-select/               # ⑫ 划词扩展（Firefox / Chrome）
 ├── GoDot/                    # ⑬ Godot 项目
 ├── zhanqiao/                 # ⑭ Blender 建模
 ├── endfield-ship/             # ⑮ 终末地 · 舰桥观测舱（Three.js + 原生 ESM）

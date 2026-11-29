@@ -1,4 +1,4 @@
-/* 设置页离线测试台的桩：假的 browser API + 挂载 src/options.html */
+/* 设置页离线测试台的桩：假的浏览器 API + 挂载 src/options.html */
 (function () {
   'use strict';
 
@@ -20,6 +20,7 @@
     active: { provider: 'deepseek', model: 'deepseek-flash' },
   };
 
+  // 形状按 Firefox 的 browser.*（Promise）；getBrowserInfo 是 compat.js 认出「这是 Firefox」的标志
   window.browser = {
     storage: {
       local: {
@@ -30,6 +31,8 @@
       },
     },
     runtime: {
+      getBrowserInfo: async () => ({ name: 'Firefox', version: '142.0' }),
+      getURL: (p) => p,
       sendMessage: async (msg) => {
         window.__sent = (window.__sent || []).concat([msg]);
         if (msg && msg.type === 'providers') return { ok: true, providers: window.__fakeProviders };
@@ -39,25 +42,29 @@
     },
   };
 
-  // core.js 必须先加载（options.js 依赖 globalThis.TeaCore）
-  const core = document.createElement('script');
-  core.src = '../src/core.js';
-  core.onload = () => {
-    fetch('../src/options.html')
-      .then((r) => r.text())
-      .then((html) => {
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        const mount = document.getElementById('mount');
-        const nodes = Array.from(doc.body.childNodes).map((n) => document.importNode(n, true));
-        mount.replaceChildren(...nodes);
-        const s = document.createElement('script');
-        s.src = '../src/options.js';
-        document.body.appendChild(s);
-        window.__mounted = true;
-      })
-      .catch((e) => {
-        document.getElementById('mount').textContent = '挂载失败：' + e;
-      });
-  };
-  document.body.appendChild(core);
+  function loadScript(src, onload) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = onload;
+    document.body.appendChild(s);
+  }
+
+  // core.js 和 compat.js 必须先加载（options.js 依赖 globalThis.TeaCore / TeaExt）
+  loadScript('../src/core.js', () => {
+    loadScript('../src/compat.js', () => {
+      fetch('../src/options.html')
+        .then((r) => r.text())
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const mount = document.getElementById('mount');
+          const nodes = Array.from(doc.body.childNodes).map((n) => document.importNode(n, true));
+          mount.replaceChildren(...nodes);
+          loadScript('../src/options.js');
+          window.__mounted = true;
+        })
+        .catch((e) => {
+          document.getElementById('mount').textContent = '挂载失败：' + e;
+        });
+    });
+  });
 })();

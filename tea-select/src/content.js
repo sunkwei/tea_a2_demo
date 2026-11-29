@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const ext = globalThis.browser || globalThis.chrome;
+  const ext = globalThis.TeaExt;
   const Core = globalThis.TeaCore;
 
   const HOST_ID = 'tea-select-banner-host';
@@ -35,28 +35,10 @@
 
   // ────────────────────────── 与后台通信 ──────────────────────────
 
+  // compat.js 把 Chrome 的回调式和 Firefox 的 Promise 式统一了，这里只管把异常收成 Error。
   function send(msg) {
-    return new Promise((resolve, reject) => {
-      let ret;
-      try {
-        ret = ext.runtime.sendMessage(msg);
-      } catch (e) {
-        reject(e);
-        return;
-      }
-      if (ret && typeof ret.then === 'function') {
-        ret.then(resolve, reject);
-      } else {
-        try {
-          ext.runtime.sendMessage(msg, (res) => {
-            const err = ext.runtime.lastError;
-            if (err) reject(new Error(err.message));
-            else resolve(res);
-          });
-        } catch (e) {
-          reject(e);
-        }
-      }
+    return ext.runtime.sendMessage(msg).catch((e) => {
+      throw e instanceof Error ? e : new Error(String(e && e.message ? e.message : e));
     });
   }
 

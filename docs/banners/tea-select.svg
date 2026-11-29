@@ -29,7 +29,7 @@
 
   <text x="132" y="60" font-size="27" font-weight="700" fill="#ffffff" font-family="'Noto Sans CJK SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif">tea_a2 划词助手</text>
   <text x="133" y="84" font-size="12.5" fill="#ffffff" fill-opacity="0.62" letter-spacing="1.6" font-family="'Noto Sans CJK SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif">TEA-SELECT EXTENSION</text>
-  <text x="133" y="116" font-size="14" fill="#ffffff" fill-opacity="0.85" font-family="'Noto Sans CJK SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif">Firefox 扩展：划词即译 / 搜 / 总结，还能划图识图</text>
+  <text x="133" y="116" font-size="14" fill="#ffffff" fill-opacity="0.85" font-family="'Noto Sans CJK SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif">Firefox / Chrome 扩展：划词即译 / 搜 / 总结，还能划图识图</text>
 
   <text x="616" y="150" text-anchor="end" font-size="11.5" fill="#ffffff" fill-opacity="0.5" letter-spacing="0.6" font-family="'Noto Sans CJK SC','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif">tea-select/</text>
   <circle cx="612" cy="26" r="4" fill="#ff8a3d" fill-opacity="0.9"/>

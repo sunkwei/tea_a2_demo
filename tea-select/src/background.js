@@ -1,10 +1,20 @@
 /*
  * 后台脚本：所有跨域请求都放在这里做（内容脚本不直接连 tea_a2）。
+ *
+ * Firefox：MV3 事件页（manifest 的 background.scripts 按 core → compat → background 的顺序执行）。
+ * Chrome ：同一份文件是 MV3 Service Worker 的唯一入口，**没有 DOM** —— 所以
+ *          ① core.js / compat.js 要自己 importScripts 进来；
+ *          ② 画布只用 OffscreenCanvas（见 createCanvas / canvasToPngDataUrl）。
+ * 两边都靠 compat.js 抹平 browser.* / chrome.* 的差异。
  */
+if (typeof importScripts === 'function' && !globalThis.TeaCore) {
+  importScripts('/src/core.js', '/src/compat.js');
+}
+
 (function () {
   'use strict';
 
-  const ext = globalThis.browser || globalThis.chrome;
+  const ext = globalThis.TeaExt;
   const Core = globalThis.TeaCore;
   const SETTINGS_KEY = 'settings';
 
@@ -207,28 +217,44 @@
     return { base64: bytesToBase64(buf), mime: blob.type || 'image/png' };
   }
 
-  function newCanvas(w, h) {
+  /** 画布：Chrome 的 Service Worker 里没有 document，只能用 OffscreenCanvas */
+  function createCanvas(w, h) {
+    const width = Math.max(1, Math.round(w));
+    const height = Math.max(1, Math.round(h));
+    if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height);
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(w));
-    canvas.height = Math.max(1, Math.round(h));
+    canvas.width = width;
+    canvas.height = height;
     return canvas;
   }
 
+  /** 画布 → PNG data URL（预览图要直接当 <img src> 用，所以统一出 data URL） */
+  async function canvasToPngDataUrl(canvas) {
+    if (canvas && typeof canvas.convertToBlob === 'function') {
+      const blob = await canvas.convertToBlob({ type: 'image/png' });
+      const encoded = await blobToBase64(blob);
+      return 'data:image/png;base64,' + encoded.base64;
+    }
+    return canvas.toDataURL('image/png');
+  }
+
   /** 把位图的一块画到画布上，返回 data URL */
-  function drawCrop(bmp, px, dw, dh) {
-    const canvas = newCanvas(dw, dh);
+  async function drawCrop(bmp, px, dw, dh) {
+    const canvas = createCanvas(dw, dh);
     const ctx = canvas.getContext('2d');
     ctx.drawImage(bmp, px.x, px.y, px.w, px.h, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/png');
+    return canvasToPngDataUrl(canvas);
   }
 
   /** 抓当前标签页的可视区域 */
   async function captureVisibleBitmap(windowId, tabId) {
-    // captureVisibleTab 抓的是「当前活动标签页」，不是我们发消息的那个：
+    // captureVisibleTab 抓的是「某个窗口的活动标签页」，不是我们发消息的那个：
     // 万一用户中途切走了，先把它切回来，否则会截到别的页面。
+    let winId = typeof windowId === 'number' && windowId >= 0 ? windowId : null;
     if (tabId) {
       try {
         const tab = await ext.tabs.get(tabId);
+        if (typeof tab.windowId === 'number') winId = tab.windowId;
         if (!tab.active) {
           await ext.tabs.update(tabId, { active: true });
           await new Promise((r) => setTimeout(r, 250));
@@ -237,7 +263,18 @@
         /* 标签页没了就算了 */
       }
     }
-    const dataUrl = await ext.tabs.captureVisibleTab(windowId, { format: 'png' });
+    if (winId === null) {
+      try {
+        const tabs = await ext.tabs.query(ext.activeQuery());
+        const tab = tabs && tabs[0];
+        if (tab && typeof tab.windowId === 'number') winId = tab.windowId;
+      } catch (e) {
+        /* 拿不到就让 captureVisibleTab 自己挑 */
+      }
+    }
+    // windowId 是具体数字时直接传（Chrome / Firefox 都认）；拿不到就只传 options，
+    // 避开「可选参数位移」的坑（Chrome 把第一个对象当 options，Firefox 也支持这种写法）。
+    const dataUrl = await ext.tabs.captureVisibleTab(winId, { format: 'png' });
     const bytes = dataUrlToBytes(dataUrl);
     const blob = new Blob([bytes], { type: 'image/png' });
     return createImageBitmap(blob);
@@ -270,8 +307,13 @@
             new Blob([dataUrlToBytes(dataUrl)], { type: parsed.mime || 'image/png' })
           );
           const fit = Core.fitSide(bmp.width, bmp.height, maxSide);
-          const preview = drawCrop(bmp, { x: 0, y: 0, w: bmp.width, h: bmp.height },
-            Core.fitSide(bmp.width, bmp.height, 480).w, Core.fitSide(bmp.width, bmp.height, 480).h);
+          const thumb = Core.fitSide(bmp.width, bmp.height, 480);
+          const preview = await drawCrop(
+            bmp,
+            { x: 0, y: 0, w: bmp.width, h: bmp.height },
+            thumb.w,
+            thumb.h
+          );
           return {
             base64: parsed.base64,
             mime: parsed.mime || 'image/png',
@@ -293,10 +335,10 @@
     const scale = Core.computeCaptureScale(bmp.width, bmp.height, msg.view || {}, msg.dpr);
     const px = Core.cropRectToPixels(msg.rect, scale, bmp.width, bmp.height);
     const fit = Core.fitSide(px.w, px.h, maxSide);
-    const dataUrl = drawCrop(bmp, px, fit.w, fit.h);
+    const dataUrl = await drawCrop(bmp, px, fit.w, fit.h);
     const parsed = Core.parseDataUrl(dataUrl);
     const prev = Core.fitSide(px.w, px.h, 480);
-    const preview = drawCrop(bmp, px, prev.w, prev.h);
+    const preview = await drawCrop(bmp, px, prev.w, prev.h);
     return {
       base64: parsed.base64,
       mime: 'image/png',
@@ -457,7 +499,7 @@
         /* 落到下面的查询 */
       }
     }
-    const tabs = await ext.tabs.query({ active: true, currentWindow: true });
+    const tabs = await ext.tabs.query(ext.activeQuery());
     return tabs && tabs[0] ? tabs[0].id : null;
   }
 
@@ -543,10 +585,42 @@
     });
   }
 
+  // Chrome MV3 的 Service Worker 闲置约 30 秒就会被回收，可一次任务要跑几十秒
+  // （识图最长 3 分钟）——期间反复调一个廉价的扩展 API，把空闲计时器按回去。
+  // Firefox 的事件页只要还有消息在处理就不会被回收，不用管。
+  let keepAliveTimer = null;
+  let keepAliveCount = 0;
+
+  function keepAliveStart() {
+    keepAliveCount++;
+    if (keepAliveTimer || ext.isFirefox) return;
+    keepAliveTimer = setInterval(() => {
+      try {
+        const p = ext.runtime.getPlatformInfo();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {
+        /* 续命失败也没关系，请求本身还在跑 */
+      }
+    }, 20000);
+  }
+
+  function keepAliveStop() {
+    keepAliveCount = Math.max(0, keepAliveCount - 1);
+    if (keepAliveCount === 0 && keepAliveTimer) {
+      clearInterval(keepAliveTimer);
+      keepAliveTimer = null;
+    }
+  }
+
   ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    handle(msg)
-      .then(sendResponse)
-      .catch((e) => sendResponse({ ok: false, error: String(e && e.message ? e.message : e) }));
+    keepAliveStart();
+    const finish = (payload) => {
+      keepAliveStop();
+      sendResponse(payload);
+    };
+    handle(msg, sender).then(finish, (e) =>
+      finish({ ok: false, error: String(e && e.message ? e.message : e) })
+    );
     return true; // 异步响应
   });
 
@@ -559,7 +633,7 @@
       } else if (command === 'region-select') {
         // 划图：让当前标签页的内容脚本进入「选区」模式
         ext.tabs
-          .query({ active: true, currentWindow: true })
+          .query(ext.activeQuery())
           .then((tabs) => {
             const tab = tabs && tabs[0];
             if (!tab) return;

@@ -1,7 +1,8 @@
 # tea_a2 划词助手
 
-Firefox 扩展：**划词之后在鼠标位置弹出一条横幅**，横幅上有「翻译 / 搜索 / 总结」三个按钮，
-点一下就调用 tea_a2 的 `POST http://localhost:8383/api/llm/chat` 把结果直接显示在横幅下面。
+Firefox / Chrome（Chromium 内核，含 Edge）扩展：**划词之后在鼠标位置弹出一条横幅**，
+横幅上有「翻译 / 搜索 / 总结」三个按钮，点一下就调用 tea_a2 的
+`POST http://localhost:8383/api/llm/chat` 把结果直接显示在横幅下面。
 
 另外还有一个**划图识图**：按 `Alt+Shift+A`（或在设置页点「划图识图」）进入选区模式，
 在页面上拖出一个矩形 → 抓图 → 交给 tea_a2 的**视觉模型**识别，结果显示在选区旁边。
@@ -15,13 +16,30 @@ Firefox 扩展：**划词之后在鼠标位置弹出一条横幅**，横幅上�
 ## 安装
 
 ```bash
-node tea-select/tools/build.mjs        # 产出 tea-select/dist/tea-select-<版本>.zip
+node tea-select/tools/build.mjs
 ```
 
-Firefox 里：`about:debugging#/runtime/this-firefox` → **临时载入附加组件** → 选这个 zip。
-（正式上架需要 Mozilla 签名，签名后把 zip 改名为 `.xpi` 即可。）
+一次出两份（**只维护一份源码**，见下面「两个浏览器怎么共用一份代码」）：
 
-需要 Firefox 115+；本仓库的实测用的是 `Firefox Developer Edition`。
+```
+tea-select/dist/firefox/                     ← 解压目录（事件页 + SVG 图标）
+tea-select/dist/tea-select-<版本>-firefox.zip
+tea-select/dist/chrome/                      ← 解压目录（Service Worker + PNG 图标）
+tea-select/dist/tea-select-<版本>-chrome.zip
+```
+
+- **Firefox**：`about:debugging#/runtime/this-firefox` → **临时载入附加组件** → 选
+  `dist/tea-select-<版本>-firefox.zip`（或直接选 `dist/firefox/` 目录）。
+  正式上架需要 Mozilla 签名，签名后把 zip 改名为 `.xpi` 即可。需要 Firefox 142+。
+- **Chrome / Edge**：`chrome://extensions`（Edge 是 `edge://extensions`）→ 打开
+  **开发者模式** → **加载已解压的扩展程序** → 选 `tea-select/dist/chrome` 目录。
+  需要 Chrome 116+。Chrome 只认解压目录，不能直接把 zip 拖进去。
+
+> Chrome 137+ 把 `--load-extension` 这个命令行开关禁掉了，所以想用命令行 / 无头浏览器
+> 自动装载的话，Chrome 本体装不上（实测本机 Chrome 158：扩展压根不会出现在
+> `chrome://extensions-internals` 里，CDP 的 `Extensions.loadUnpacked` 也只给个 id、
+> 打开 `chrome-extension://` 照样 `ERR_BLOCKED_BY_CLIENT`）。同版本的 Edge 仍然认这个开关，
+> 所以仓库里的 Chromium 端到端脚本默认走 Edge（见下面「自测」）。
 
 ## 用法
 
@@ -57,10 +75,13 @@ Firefox 里：`about:debugging#/runtime/this-firefox` → **临时载入附加�
    `box-shadow` 挖出一个洞，就是选区；
 2. 松手后**先把覆盖层藏掉、等两帧**——不然扩展自己的界面会被截进图里；
 3. 选区正好盖住一张 `<img>` 的话，**直接用那张原图**（清楚、不受缩放换算影响）；
-   否则用 `browser.tabs.captureVisibleTab()` 抓当前可视区域，按
-   `缩放 = 抓到的图宽 ÷ 视口宽` 裁出选区（Firefox 的截图含不含滚动条两种情况都算得出来，
+   否则用 `tabs.captureVisibleTab()` 抓当前可视区域，按
+   `缩放 = 抓到的图宽 ÷ 视口宽` 裁出选区（含不含滚动条两种情况都算得出来，
    见 `core.js` 的 `computeCaptureScale`）；
 4. 抓好的图（PNG，默认最长边缩到 1600）送去 tea_a2。
+
+裁剪 + 缩放全在**后台**做：Firefox 的事件页能用 `<canvas>`，Chrome 的 Service Worker
+里没有 DOM，所以代码只用 `OffscreenCanvas`（`convertToBlob()` 出 PNG），两个浏览器同一份实现。
 
 **tea_a2 那边**
 
@@ -88,11 +109,11 @@ Firefox 里：`about:debugging#/runtime/this-firefox` → **临时载入附加�
 
 ## 设置页
 
-点工具栏图标，或 `about:addons` → 齿轮 → 选项。
+点工具栏图标，或 `about:addons` → 齿轮 → 选项（Chrome：`chrome://extensions` → 详情 → 扩展程序选项）。
 
 | 位置 | 字段 | 说明 |
 | --- | --- | --- |
-| 接口与模型 | 接口地址 | tea_a2 的地址，默认 `http://localhost:8383`（0.18.4，认 `search`）；本机那台是 `http://localhost:8282` |
+| 接口与模型 | 接口地址 | tea_a2 的地址，默认 `http://localhost:8383`；本机那台带联网 search 的是 `http://localhost:8282` |
 | | 默认提供商 / 默认模型 | 手填，或点「读取 tea_a2 的提供商」从 `/api/providers` 拉列表 |
 | 分任务模型 | 翻译/搜索/总结 的提供商 + 模型 + 思考强度 | 留空 = 用默认；翻译默认 `none`（不思考），总结默认 `medium`（使用思考） |
 | 搜索 | 搜索引擎 | Bing（默认）/ DuckDuckGo / Google / 自定义模板 |
@@ -104,7 +125,32 @@ Firefox 里：`about:debugging#/runtime/this-firefox` → **临时载入附加�
 | | 快捷键 | 页面里按哪个键进划图模式，默认 `Alt+Shift+A` |
 | 交互 | 最少划选字数 / 送模型的最大字符 / 显示思考过程 | |
 
-设置改完自动保存到 `browser.storage.local`。
+设置改完自动保存到 `storage.local`（两个浏览器同一套）。
+
+## 两个浏览器怎么共用一份代码
+
+仓库里**只有一份手写 manifest**（`manifest.json`，Firefox 用的那份），Chrome 的那份在打包时派生。
+差多少：
+
+| 差异 | Firefox | Chrome | 处理 |
+| --- | --- | --- | --- |
+| 后台 | MV3 事件页 `background.scripts` | MV3 Service Worker `background.service_worker` | `tools/manifest.mjs` 派生；`background.js` 顶上判断 `importScripts` 再把 `core.js` / `compat.js` 拉进来 |
+| API 风格 | `browser.*` 原生 Promise | `chrome.*` 回调（新版部分也返回 Promise） | `src/compat.js` 统一成 Promise 的 `globalThis.TeaExt` |
+| 后台有没有 DOM | 有 | **没有** | 裁剪只用 `OffscreenCanvas` + `convertToBlob()` |
+| 后台生命周期 | 有人发消息就不回收 | Service Worker 闲置约 30 秒回收 | 处理消息期间每 20 秒调一次 `runtime.getPlatformInfo()` 续命（`keepAliveStart/Stop`） |
+| 内容脚本能用的 API | 没有 `tabs` | 没有 `tabs` | `compat.js` 里 `tabs` 降级成「一律 reject 的壳」，事件挂 `null`，调用方都判空 |
+| 「当前窗口」查询 | `currentWindow: true` | Service Worker 里没有当前窗口 | `compat.activeQuery()`：Chrome 用 `lastFocusedWindow` |
+| 截图窗口 id | `captureVisibleTab(windowId, …)` | 同上，但可选参数容易位移 | 先 `tabs.get(tabId).windowId`，拿到具体数字再传 |
+| 图标 | SVG 可以 | **不认 SVG** | `tools/make-icons.mjs` 按 `icons/icon.svg` 的形状手绘 PNG（16/32/48/128，无第三方依赖） |
+| `browser_specific_settings` | 需要（gecko id） | 不认，会报警告 | 派生时删掉 |
+| 快捷键 | `commands` + 页面内 keydown | 同左 | 两边同一套 `Alt+Shift+T` / `Alt+Shift+A` |
+
+三个脚本（后台 / 内容 / 设置页）在两边都是同一行取 API：
+
+```js
+const ext = globalThis.TeaExt;              // background.js / content.js / options.js 都是这一行
+await ext.runtime.sendMessage({ type: 'getSettings' });
+```
 
 ## 它怎么调 tea_a2
 
@@ -152,14 +198,17 @@ Firefox 里：`about:debugging#/runtime/this-firefox` → **临时载入附加�
 
 ```
 tea-select/
-  manifest.json          MV3，Firefox（gecko id: tea-select@tea-a2.local）
+  manifest.json          MV3，Firefox 的那份（gecko id: tea-select@tea-a2.local）；Chrome 的由它派生
+  src/compat.js          浏览器适配层：browser.* / chrome.* → TeaExt（一律 Promise）
   src/core.js            纯逻辑：语言判断、提示词、请求体、搜索结果解析（不碰 DOM）
-  src/background.js      后台：设置存取、调用 tea_a2、搜索
+  src/background.js      后台：设置存取、调用 tea_a2、搜索、抓图裁图（两浏览器的后台共用这一份）
   src/content.js         内容脚本：监听划词 → shadow DOM 横幅 → 结果面板（可拖动）；划图选区覆盖层
   src/banner.css.js      横幅样式（注入 shadow root）
   src/options.html/js/css 设置页
-  tools/selftest.mjs     核心逻辑单测（node；含弹框定位的纯算术断言）
-  tools/build.mjs        打包 zip
+  tools/manifest.mjs     Firefox manifest → Chrome manifest（含双方自检）
+  tools/make-icons.mjs   用 zlib 手写 PNG，生成 Chrome 要的图标
+  tools/selftest.mjs     核心逻辑 + 适配层 + manifest 单测（node）
+  tools/build.mjs        打包：dist/firefox、dist/chrome 两套目录 + 两个 zip
   tools/test-page.html   e2e 用的测试页
   tools/options-harness.html  设置页离线测试台（用假 browser API 跑设置页）
 ```
@@ -167,42 +216,50 @@ tea-select/
 ## 自测
 
 ```bash
-node tea-select/tools/selftest.mjs      # 离线断言：语言判断 / 提示词 / 请求体 / 搜索解析 / 设置归一化
-node tea-select/tools/selftest-live.mjs  # 联调断言：真打 tea_a2（含模型拒收思考强度的降级重试）
+node tea-select/tools/selftest.mjs      # 离线断言：语言判断 / 提示词 / 请求体 / 搜索解析 / 设置归一化 /
+                                        # 弹框定位 / 适配层的两种 API 风格 / manifest 派生 / PNG 图标
+node tea-select/tools/selftest-live.mjs # 联调断言：真打 tea_a2（含模型拒收思考强度的降级重试）
 ```
 
-划图的端到端（Firefox + WebDriver BiDi，装扩展 → 按快捷键 → 拖选区 → 校验模型读出来的东西）：
+Chromium 端的端到端（真的把 `dist/chrome` 装进浏览器 → 划词 → 点翻译 → 校验结果 → 截图）：
 
 ```bash
-/tmp/bidivenv/bin/python .tea_agent_run/scripts/firefox-vision-e2e.py
+node tea-select/tools/build.mjs && node .tea_agent_run/scripts/chrome-e2e.mjs
+# 默认先试 Chrome、装不上就换 Edge；也可以 --browser=edge 直接指定
 ```
 
-旧版端到端（会用临时 profile 装进 Firefox Developer Edition，划词 → 点按钮 → 校验结果 → 截图）：
+> 这台机器上 Chrome 158 不认 `--load-extension`（Chromium 从 137 起禁的），所以脚本会落到
+> 同版本的 Edge —— 同一套 Chromium 扩展栈、同一份 `dist/chrome`。
 
-```bash
-node .tea_agent_run/scripts/firefox-e2e.mjs
-```
-
-弹框拖动 / 贴边不出画的端到端（合成 mousedown → mousemove → mouseup，断言位移与视口内约束）：
-
-```bash
-node .tea_agent_run/scripts/firefox-drag.mjs
-```
+Firefox 那边早先是用 WebDriver BiDi / RDP 驱动真实浏览器的脚本验的
+（`.tea_agent_run/scripts/` 下的 `firefox-e2e.mjs`、`firefox-drag.mjs`、`firefox-vision-e2e.py`）；
+本机当前没装 Firefox，回归靠上面的单测 + 适配层里那套「假 browser.*」断言。
 
 ## 已知限制
+
+### 跨浏览器
+
+- Chrome 的 Service Worker 会在闲置约 30 秒后被回收；长任务期间靠 20 秒一次的
+  `runtime.getPlatformInfo()` 续命。如果哪天 Chrome 连这个都算「没活动」，识图可能中间断掉
+  （结果面板会显示失败，重试一次即可）。
+- Chrome 137+ 禁用了 `--load-extension`：只能手动「加载已解压」，命令行 / 无头自动化装不上。
+- Chrome 的扩展图标必须是位图，所以 `icons/icon*.png` 是**生成物**——改了 `icons/icon.svg`
+  的形状，要同步改 `tools/make-icons.mjs` 里的画法（同一套形状的两份实现）。
 
 ### 识图
 
 - `captureVisibleTab` 抓的是**当前活动标签页**：划图时如果中途切走了标签页，
   扩展会先把标签页切回来再截（可能抢一下焦点）。
 - 抓图需要 `<all_urls>` 的 host 权限（`manifest.json` 里已经加了）：
-  没有它 Firefox 不让截图，也没法跨域取图片原图。
+  没有它浏览器不让截图，也没法跨域取图片原图。
 - 走 `/api/chat` 是因为它是 tea_a2 里唯一收图片的接口——代价是走 agent loop
   （比一次模型调用重），每次识图还会在工作区里落一个新会话。
   想更轻的话，可以在 tea_a2 侧给 `/api/llm/chat` 加一个 `images` 支持，
   扩展只要把 `buildVisionBody` 换成 `/api/llm/chat` 的请求体即可。
 - 覆盖层是 `position: fixed` 的：如果页面给 `<body>` 加了 `transform`，
   覆盖层会跟着那个祖先定位，坐标可能偏（很少见）。
+
+### 其它
 
 - 需要「读取和更改你在所有网站上的数据」的权限：划词横幅要在每个页面里画，这是浏览器的要求。
 - 扩展只在顶层页面注入（`all_frames: false`），iframe 里划词不会有横幅。

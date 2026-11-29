@@ -160,9 +160,9 @@ const projects = [
   {
     slug: 'tea-select', emoji: '🦊', cat: 'llm',
     cn: 'tea_a2 划词助手', en: 'TEA-SELECT EXTENSION',
-    tagline: 'Firefox 扩展：划词即译 / 搜 / 总结，还能划图识图',
-    tags: ['MV3', 'Firefox', 'Vision'],
-    dir: 'tea-select/', web: null, run: 'web-ext run',
+    tagline: 'Firefox / Chrome 扩展：划词即译 / 搜 / 总结，还能划图识图',
+    tags: ['MV3', 'Firefox', 'Chrome', 'Vision'],
+    dir: 'tea-select/', web: null, run: 'node tea-select/tools/build.mjs',
     note: '结果直接显示在横幅里，不用切标签页',
   },
   {

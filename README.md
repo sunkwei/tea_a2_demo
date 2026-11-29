@@ -137,8 +137,8 @@
 <td width="50%" valign="top">
   <a href="tea-select/README.md"><img src="docs/banners/tea-select.svg" width="400" alt="tea_a2 划词助手"></a>
   <p><b>🦊 tea_a2 划词助手</b> · tea-select Extension<br>
-  <sub>Firefox 扩展：划词即译 / 搜 / 总结，还能划图识图 · JS (MV3)<br>
-  <code>tea-select/</code> · <code>web-ext run</code> · <a href="tea-select/README.md">说明</a></sub></p>
+  <sub>Firefox / Chrome 扩展：划词即译 / 搜 / 总结，还能划图识图 · JS (MV3)<br>
+  <code>tea-select/</code> · <code>node tea-select/tools/build.mjs</code> · <a href="tea-select/README.md">说明</a></sub></p>
 </td>
 </tr>
 <tr>
@@ -208,7 +208,7 @@
 | 11 | 🎹 琴房 | `piano/` | 多点触摸钢琴：复音 / 瀑布流跟弹 / 认键 / 音阶和弦 | 原生 JS（file://） | 双击 `index.html` | `npm run test:piano` |
 | 12 | 🏘️ AI 小镇 | `ai-town/` | LLM 实时生成一切文字的模拟经营 | Python + Tkinter | `python ai-town/main.py` | `python ai-town/main.py --selftest` |
 | 13 | ⚔️ AI 三国杀 | `sanguosha-ai/` | 三个大模型同台打三国杀 | Python + HTML5 | `npm run sgss:web` | `npm run test:sgss` |
-| 14 | 🦊 tea_a2 划词助手 | `tea-select/` | 划词即译 / 搜 / 总结 + 划图识图 | JS (MV3) | `web-ext run` | `node tea-select/tools/selftest.mjs` |
+| 14 | 🦊 tea_a2 划词助手 | `tea-select/` | 划词即译 / 搜 / 总结 + 划图识图（Firefox / Chrome） | JS (MV3) | `node tea-select/tools/build.mjs` | `node tea-select/tools/selftest.mjs` |
 | 15 | 📺 B 站 digest | `bilibili/` | 观看历史 → 字幕 → LLM 周报 | Python | `python bilibili/bili.py all` | — |
 | 16 | 📚 知乎 digest | `zhihu/` | 收藏夹 / 回答正文 → 摘要 | Python | `python zhihu/zhihu.py digest` | `python zhihu/tests/test_zhihu_llm_post.py` |
 | 17 | 📼 本地视频分析 | `video_analysis/` | 抽帧拼图 + 本地 ASR → 分析报告 | Python + ONNX | `python video_analysis/video_analysis.py <视频>` | — |
@@ -348,7 +348,7 @@ tea_a2_demo/
 ├── video_analysis/            # 📼 本地视频分析
 ├── firefox-tab-colors/        # 🎨 Firefox 扩展：单标签上色
 ├── tab-colors-dev/            # 🎨 上面那个扩展的开发验证（RDP 驱动真实 Firefox）
-├── tea-select/                # 🦊 Firefox 划词扩展
+├── tea-select/                # 🦊 划词扩展（Firefox / Chrome）
 ├── GoDot/                     # 🎮 Godot 4 项目
 ├── zhanqiao/                  # 🏗️ Blender 建模
 └── .tea_agent_run/            # 会话工作区（不入库）
