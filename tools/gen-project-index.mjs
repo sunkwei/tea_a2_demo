@@ -110,6 +110,14 @@ const projects = [
     note: '真实古琴录音《阳关三叠》+ Wikimedia 配图逐张署名',
   },
   {
+    slug: 'shici-river', emoji: '📜', cat: 'web',
+    cn: '诗河词海', en: 'RIVERS OF VERSE',
+    tagline: '屈原到龚自珍：19 位诗人词人的代表作',
+    tags: ['原生 JS', '长幅长卷', '古画配图', 'AI 问答'],
+    dir: 'shici-river/', web: 'shici-river/index.html', run: '双击 index.html',
+    note: '20 张 Wikimedia 公有领域配图 + Web Audio 合成背景声',
+  },
+  {
     slug: 'piano', emoji: '🎹', cat: 'web',
     cn: '琴房 · 钢琴练习', en: 'PIANO STUDIO',
     tagline: '多点触摸复音：瀑布流跟弹、认键、音阶和弦',

@@ -15,6 +15,9 @@ tcm-herb/tools/shots/
 pottery/tools/shots/
 pottery/pottery.html
 # li-qingzhao/li-qingzhao.html（单文件版，约 15MB）与 tools/shots/（截图，约 2.9MB）按用户要求入库
+# shici-river 不提交生成的单文件与截图（约 14MB + 3MB）
+shici-river/shici-river.html
+shici-river/tools/shots/
 rubiks-cube/tools/shots/
 endfield-ship/tools/shots/
 piano/tools/shots/

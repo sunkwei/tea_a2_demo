@@ -28,6 +28,7 @@
 | 17 | 🎹 琴房 | `piano/` | 多点触摸钢琴练习：多指复音 / 瀑布流跟弹判分 / 认键 / 音阶和弦，WebAudio 加法合成音色 | 原生 JS（无构建） | 双击 `index.html` | `npm run test:piano` |
 | 18 | 📲 a2_share 隔空投送 | `a2-share/` | 手机扫码 → PC 直传文件与剪贴板，断网缓存、回来自动补发 | Python 3.11 + Android/Kotlin | `python a2-share/pc/a2_share.py` | `npm run test:a2share` |
 | 19 | 🎨 彩色标签 | `firefox-tab-colors/` | Firefox 扩展：在原生标签分组之上给单个标签上色（彩色图标 + 标题前缀） | WebExtension MV3 | `about:debugging` 临时加载 | `node tab-colors-dev/tools/e2e.mjs <端口>` |
+| 20 | 📜 诗河词海 | `shici-river/` | 屈原到龚自珍：19 位诗人词人的 19 首代表作，九卷长卷 / 三栏条目 / 古画配图 / 体裁筛选 / 灯箱 / 可选 tea_a2 问答 / Web Audio 合成背景声 | 原生 JS（file://） | 双击 `index.html` | `npm run test:shici` |
 
 > 每个项目都有自己的 `README.md`，细节看那一份；本页只做索引与横向对比。
 
@@ -58,6 +59,9 @@
 > 🪷 **李清照 · 漱玉词** 也是独立的 `file://` 应用：16 个生平节点 + 14 篇作品，21 张 Wikimedia Commons 配图（逐张署名）、
 > 点击放大灯箱、词语注释；背景音乐是真实古琴录音《阳关三叠》（CC BY-SA 3.0，页面内做响度归一），
 > 右下角「古琴」可播放/调音量，「问 AI」调本机 tea_a2。单文件版用 `npm run lqz:build` 生成。
+> 📜 **诗河词海** 沿用同一套宣纸 / 墨 / 朱砂风格，做「多人长卷」：9 卷 / 19 位 / 19 首，20 张 Wikimedia 公有领域古画（逐张署名），
+> 吸顶条按体裁与关键词筛选，诗笺可展开注释、白话串讲与读法；背景声是 Web Audio 实时合成（没有音频文件），
+> 每首可「问 AI」。单文件版用 `npm run shici:build` 生成。
 
 ### A2. 3D 场景（Three.js）
 

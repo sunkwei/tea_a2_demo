@@ -2,7 +2,7 @@
 
 # 🎪 a2_demo · 多项目实验场
 
-**19 个各自独立、打开就能跑的小项目**
+**22 个各自独立、打开就能跑的小项目**
 3D 场景 · 纯前端小应用 · LLM 玩法 · 内容抓取 · 素材与建模
 
 `npm install` → `npm run dev` → <http://127.0.0.1:5173/>
@@ -105,6 +105,14 @@
 </tr>
 <tr>
 <td colspan="2" width="100%" valign="top">
+  <a href="shici-river/index.html"><img src="docs/banners/shici-river.svg" width="400" alt="诗河词海"></a>
+  <p><b>📜 诗河词海</b> · Rivers of Verse<br>
+  <sub>屈原到龚自珍：19 位诗人词人 / 19 首代表作，三栏长卷 + 古画配图 + 体裁筛选 + Web Audio 合成背景声 · 原生 JS（file://）<br>
+  <code>shici-river/</code> · 双击 <code>index.html</code> · <a href="shici-river/README.md">说明</a></sub></p>
+</td>
+</tr>
+<tr>
+<td colspan="2" width="100%" valign="top">
   <a href="firefox-tab-colors/README.md"><img src="docs/banners/tab-colors.svg" width="400" alt="彩色标签"></a>
   <p><b>🎨 彩色标签</b> · Tab Colors（Firefox 扩展）<br>
   <sub>在原生标签分组之上给单个标签上色：彩色图标 + 强制标题前缀，9 色 / 整组染色 / 右键菜单 · MV3<br>
@@ -200,9 +208,10 @@
 | 19 | 🏗️ 青岛栈桥建模 | `zhanqiao/` | 真实尺寸 Blender 建模 | Blender | 打开 `.blend` | `python zhanqiao/verify.py` |
 | 20 | 🎨 彩色标签 | `firefox-tab-colors/` | Firefox 扩展：单个标签上色（分组之上再区分） | WebExtension MV3 | `about:debugging` 临时加载 | `npm run tabcolors:e2e -- <端口>` |
 | 21 | 📲 a2_share 隔空投送 | `a2-share/` | 手机扫码 → PC 直传文件与剪贴板，断网缓存、回来自动补发 | Python 3.11 + Android/Kotlin | `python a2-share/pc/a2_share.py` | `npm run test:a2share` |
+| 22 | 📜 诗河词海 | `shici-river/` | 屈原到龚自珍：19 位诗人词人的代表作，三栏长卷 + 古画 + 体裁筛选 | 原生 JS（file://） | 双击 `index.html` | `npm run test:shici` |
 
 > `shared/` 不是独立项目：它是 `bilibili/` 与 `zhihu/` 共用的登录态 + LLM 调用层。
-> 五个 LLM 相关应用（便笺 / 划词助手 / 三国杀 / 陶器史 / 李清照）默认连本机 `tea_a2`（`http://localhost:8383`）。
+> 六个 LLM 相关应用（便笺 / 划词助手 / 三国杀 / 陶器史 / 李清照 / 诗河词海）默认连本机 `tea_a2`（`http://localhost:8383`）。
 
 ---
 

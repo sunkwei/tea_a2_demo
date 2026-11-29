@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="诗河词海：从屈原到龚自珍，十八位中国诗人词人的十八首代表作。每首都有原文、注释、白话串讲与读法，配 Wikimedia Commons 古画，可按体裁筛选，并可让本机 tea_a2 联网补充。" />
+  <meta name="author" content="tea_a2 · local demo" />
+  <title>诗河词海 | 十八位诗人词人的代表作</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%239e2f22'/%3E%3Ctext x='50' y='60' text-anchor='middle' font-size='44' fill='%23f5efe3' font-family='serif'%3E诗%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body class="has-reveal">
+  <a class="skip" href="#timeline">跳到正文</a>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+  <header class="hero">
+    <div class="hero-art" aria-hidden="true"><img src="assets/images/hero.jpg" alt="" /></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="kicker">先秦 · 汉魏 · 东晋 · 唐 · 五代 · 两宋 · 元 · 明 · 清</p>
+        <h1>诗河词海<small>RIVERS OF VERSE · 19 POETS</small></h1>
+        <p class="hero-sub" id="heroSub"></p>
+        <p class="hero-intro" id="heroIntro"></p>
+        <ul class="stats" id="heroStats"></ul>
+        <p class="hero-hint">
+          向下滚，沿时代读 <span aria-hidden="true">↓</span>
+          <span class="hero-hint-sub">点击插画可放大 · 顶部可按「诗 / 词 / 曲」筛选 · 右下角圆钮是实时合成的背景声 · 每首可让本机 tea_a2 联网补充</span>
+        </p>
+      </div>
+      <aside class="hero-scroll" aria-hidden="true">
+        <div class="scroll-paper">
+          <p class="scroll-tune" id="heroTune">念奴娇 · 赤壁怀古</p>
+          <p class="scroll-text" id="heroVerse">大江东去，<span class="hl">浪淘尽</span>，千古风流人物。</p>
+          <p class="scroll-from" id="heroFrom">苏轼</p>
+        </div>
+        <span class="seal" id="heroSeal">诗</span>
+      </aside>
+    </div>
+    <span class="petal p1"></span><span class="petal p2"></span>
+    <span class="petal p3"></span><span class="petal p4"></span>
+  </header>
+
+  <section class="eras" aria-labelledby="erasTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="erasTitle">九卷，<em>一条两千年的河</em></h2>
+        <p>每个时代挑几个人、各挑一首代表作。不是文学史，而是一条可以顺着走完的河：从楚辞的香草，到明代的一壶浊酒，再到清词的落花。</p>
+      </div>
+      <ol class="era-grid" id="eraGrid"></ol>
+      <div class="river" aria-label="诗人年表">
+        <div class="river-head">
+          <p class="river-title">诗河</p>
+          <p class="river-note">按下生年排列 · 左右可拖动</p>
+        </div>
+        <div class="river-track" id="riverTrack"></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="rail" aria-label="按时代与体裁筛选">
+    <div class="rail-inner">
+      <div class="rail-chapters" id="railList"></div>
+      <div class="rail-tools">
+        <div class="rail-kinds" id="kindChips" role="group" aria-label="按体裁筛选"></div>
+        <label class="search" for="q">
+          <span class="sr-only">搜索诗人、作品或名句</span>
+          <input id="q" type="search" placeholder="搜诗人 / 名句…" autocomplete="off" />
+        </label>
+      </div>
+    </div>
+  </nav>
+
+  <main id="timeline" class="timeline" tabindex="-1">
+    <div class="wrap" id="timelineList"></div>
+    <p class="empty" id="empty" hidden>没有匹配的诗人 —— 换个体裁或关键词试试。</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <h2>关于这个页面</h2>
+      <p class="disclaim">
+        <strong>关于内容</strong>：生卒年与系年据通行年谱与别集，只存疑的一律写「约」；作品原文以通行本为准，
+        长篇（《离骚》《琵琶行》）只取节选，已在标题或注释里写明。注释只解决“读不懂的字”，读法只给一种看法，不代替你的判断。
+      </p>
+      <p class="disclaim">
+        <strong>关于图片</strong>：全部来自 <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>，
+        以公有领域为主（另有 CC0），逐张标注作者与许可。古画与诗未必同时同地：图为意境，不是“现场照片”，图注里已说明。
+      </p>
+      <p class="disclaim">
+        <strong>关于声音</strong>：背景声是用 Web Audio 实时合成的五声音阶拨弦与环境声，<b>不是古曲复原</b>，也没有音频文件；
+        浏览器要求先点一下「琴」才会出声，切到后台会自动压低。
+      </p>
+      <p class="disclaim">
+        <strong>关于 AI</strong>：联网回答由本机 <code>tea_a2</code> 生成，<b>未经审核</b>，可能出错；
+        涉及年份、作者归属与文学史结论，请以正式出版物为准。连不上时页面完全可用。
+      </p>
+      <p class="meta" id="footerMeta"></p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+    <button class="lb-close" type="button" data-lb="close" aria-label="关闭">✕</button>
+    <button class="lb-nav prev" type="button" data-lb="prev" aria-label="上一位">‹</button>
+    <button class="lb-nav next" type="button" data-lb="next" aria-label="下一位">›</button>
+    <figure class="lb-figure">
+      <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" /></div>
+      <figcaption>
+        <p class="lb-title" id="lbTitle"></p>
+        <p class="lb-sub" id="lbSub"></p>
+        <p class="lb-credit" id="lbCredit"></p>
+        <p class="lb-tip">滚轮 / 双击缩放 · 放大后拖动平移 · ← → 切换 · Esc 关闭</p>
+      </figcaption>
+    </figure>
+    <p class="lb-count" id="lbCount"></p>
+  </div>
+
+  <div class="ai" id="ai" hidden>
+    <div class="ai-backdrop" data-ai="close"></div>
+    <section class="ai-panel" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+      <header class="ai-head">
+        <div>
+          <h2 id="aiTitle">问 AI</h2>
+          <p class="ai-sub">本机 tea_a2 · 可联网检索</p>
+        </div>
+        <span class="ai-status" id="aiStatus" data-state="unknown">检测中…</span>
+        <button class="ai-close" type="button" data-ai="close" aria-label="关闭">✕</button>
+      </header>
+
+      <form class="ai-form" id="aiForm" autocomplete="off">
+        <label class="sr-only" for="aiQuery">想问什么</label>
+        <textarea id="aiQuery" rows="2" maxlength="300" placeholder="例如：《声声慢》开头十四个叠字为什么好？"></textarea>
+        <div class="ai-actions">
+          <button class="btn primary" type="submit" id="aiSubmit">提问</button>
+          <span class="ai-input-hint">Enter 发送 · Shift + Enter 换行</span>
+        </div>
+      </form>
+
+      <details class="ai-settings" id="aiSettings">
+        <summary>连接设置</summary>
+        <div class="ai-fields">
+          <label>服务地址<input id="aiBase" type="url" placeholder="http://localhost:8383" /></label>
+          <label>provider<input id="aiProvider" type="text" placeholder="deepseek" /></label>
+          <label>model<input id="aiModel" type="text" placeholder="deepseek-flash" /></label>
+        </div>
+        <p class="ai-note">默认 <code>deepseek / deepseek-flash</code>：该 provider 支持服务端联网检索。改完点「保存并探测」。</p>
+        <div class="ai-actions" style="padding:0 12px 12px">
+          <button class="btn small" type="button" id="aiSaveSettings">保存并探测</button>
+          <button class="btn small" type="button" id="aiResetSettings">恢复默认</button>
+        </div>
+      </details>
+
+      <div class="ai-body" id="aiBody" aria-live="polite">
+        <div class="ai-empty">
+          <p>问一首诗、一个人，或一个「为什么」。</p>
+          <p>回答来自本机 tea_a2（默认 <code>localhost:8383</code>），会带上检索到的来源链接。</p>
+        </div>
+      </div>
+      <div class="ai-foot">
+        <span id="aiMeta">AI 生成 · 未经审核</span>
+        <button class="btn small" type="button" id="aiClear">清空回答</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="audio" id="audioDock">
+    <div class="music-pop" id="musicPop" hidden>
+      <div class="music-head">
+        <div>
+          <p class="music-title">五声 · 江声</p>
+          <p class="music-by">Web Audio 实时合成，没有音频文件</p>
+        </div>
+        <button class="music-play" id="musicPlay" type="button" aria-label="播放背景声" title="播放背景声">▶</button>
+      </div>
+      <p class="music-lead">宫商角徵羽五个音，随机落点的拨弦，加一层很轻的风声与混响。不是任何一首古曲，只是给读诗垫一点底。</p>
+      <label class="music-vol" for="musicVol">
+        <span>音量 <output id="musicVolOut">45%</output></span>
+        <input id="musicVol" type="range" min="0" max="100" step="1" value="45" />
+      </label>
+      <p class="music-credit">合成参数：五声音阶 D–F–G–A–C，三角波 + 高八度正弦，3–5 秒指数衰减；混响用程序生成的脉冲响应。</p>
+      <p class="music-note">浏览器要求先点一下「琴」；切到后台会自动压低音量。</p>
+      <button class="btn small" type="button" id="musicHintClose">收起详情</button>
+    </div>
+    <div class="audio-row">
+      <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="背景声：五声音阶合成" title="背景声：五声音阶合成">
+        <span class="play-ico" aria-hidden="true">▶</span>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="music-label">琴</span>
+      </button>
+      <button class="music-more" id="musicMore" type="button" aria-label="声音与音量设置" aria-expanded="false">⋯</button>
+    </div>
+  </div>
+
+  <button class="fab" id="aiFab" type="button" aria-label="打开 AI 问答">问<span>AI</span></button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="assets/images/sources.js"></script>
+  <script src="src/data.js"></script>
+  <script src="src/core.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/online.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

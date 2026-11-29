@@ -24,6 +24,7 @@
 | 🦊 tea_a2 划词助手 | `tea-select/` | 本机创建 | [`tea-select/PROMPT.md`](../tea-select/PROMPT.md) | 6 | 2 |
 | 🏺 中国陶器史 | `pottery/` | 本机创建 | [`pottery/PROMPT.md`](../pottery/PROMPT.md) | 4 | 1 |
 | 🪷 李清照 · 漱玉词 | `li-qingzhao/` | 本机创建 | [`li-qingzhao/PROMPT.md`](../li-qingzhao/PROMPT.md) | 1 | 1 |
+| 📜 诗河词海 | `shici-river/` | 本机创建 | [`shici-river/PROMPT.md`](../shici-river/PROMPT.md) | 1 | 1 |
 | 🐱 喵屋便利店 | `meow-mart/` | 外部引入 | [`meow-mart/PROMPT.md`](../meow-mart/PROMPT.md) | 1 | 1 |
 | 🌿 中药大全 | `tcm-herb/` | 本机创建 | [`tcm-herb/PROMPT.md`](../tcm-herb/PROMPT.md) | 6 | 1 |
 | 📌 便笺 | `sticky-notes/` | 本机创建 | — | 0 | 0 |
